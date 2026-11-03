@@ -265,16 +265,17 @@ h2 {
   border-radius: 8px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 h3 {
-  display: inline-block;
+  display: table;
   font-size: 0.82em;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--text);
-  margin: 14px 0 12px;
+  margin: 14px auto 12px;
   padding: 8px 16px;
   background: linear-gradient(180deg, var(--surface-2), var(--surface));
   border: 1px solid var(--line-strong);
@@ -706,7 +707,7 @@ tbody tr.is-friend {
 
 <!-- Top bar -->
 <div id="topbar">
-  <span id="app-title">✈ Flight Board 3.0</span>
+  <span id="app-title">✈ Flight Board 3.1.8</span>
   <div id="network-toggle">
     <button id="btn-vatsim" class="active" onclick="switchNetwork('vatsim')">VATSIM<span class="fc-count" id="fc-vatsim"></span></button>
     <button id="btn-ivao"               onclick="switchNetwork('ivao')">IVAO<span class="fc-count" id="fc-ivao"></span></button>
@@ -767,6 +768,7 @@ tbody tr.is-friend {
       <th class="col-eta">ETA</th>
     </tr></thead><tbody id="your-flight"></tbody></table>
 
+    <div id="same-route-section">
     <h2>Flights with Same Route</h2>
     <table><thead><tr>
       <th class="col-callsign sortable" data-table="same-route-flights" data-col="callsign" onclick="toggleSort('same-route-flights','callsign')" style="cursor:pointer">Callsign</th><th class="col-airline sortable" data-table="same-route-flights" data-col="airline" onclick="toggleSort('same-route-flights','airline')" style="cursor:pointer">Airline</th>
@@ -774,6 +776,7 @@ tbody tr.is-friend {
       <th class="col-aircraft sortable" data-table="same-route-flights" data-col="aircraft" onclick="toggleSort('same-route-flights','aircraft')" style="cursor:pointer">Aircraft</th><th class="col-status">Status</th>
       <th class="col-eta">ETA</th>
     </tr></thead><tbody id="same-route-flights"></tbody></table>
+    </div>
 
     <div id="friends-section" style="display:none;">
   <h2>👥 Friends Online</h2>
@@ -860,6 +863,13 @@ tbody tr.is-friend {
             style="width:16px;height:16px;cursor:pointer;">
           Show flight progress bar under status
         </label>
+        <div style="margin-top:14px;">
+          <label style="display:block;font-size:0.88em;margin-bottom:6px;">Weather temperature unit</label>
+          <div class="theme-btns">
+            <div class="theme-btn" id="temp-c" onclick="selectTempUnit('C')">°C Celsius</div>
+            <div class="theme-btn" id="temp-f" onclick="selectTempUnit('F')">°F Fahrenheit</div>
+          </div>
+        </div>
         
       </div>
     </div>
@@ -1697,7 +1707,7 @@ async function fetchVatsim() {
     if (!me) {
       document.getElementById('your-flight').innerHTML =
         '<tr><td colspan="7">Not connected or no flight plan filed</td></tr>';
-      document.getElementById('same-route-flights').innerHTML = '';
+      document.getElementById('same-route-flights').innerHTML = ''; updateSameRouteVisibility();
       const offFriends = pilots.filter(p => p.flight_plan && isFriend(p, 'vatsim'));
       const offSec = document.getElementById('friends-flying-section');
       if (offFriends.length > 0) {
@@ -1722,6 +1732,7 @@ async function fetchVatsim() {
         p.flight_plan.arrival   === fp.arrival   && String(p.cid) !== String(vid) &&
         !isFriend(p, 'vatsim')), 'same-route-flights', 'vatsim')
       .map(vatsimFlightRow).join('');
+    updateSameRouteVisibility();
 
     // Friends Flying — all online friends regardless of route
     const vFriends = pilots.filter(p => p.flight_plan && String(p.cid) !== String(vid) && isFriend(p, 'vatsim'));
@@ -2103,6 +2114,11 @@ function toggleSort(tableId, col) {
 }
 
 // Show ▲ / ▼ next to the active sorted column header
+function updateSameRouteVisibility() {
+  var el = document.getElementById('same-route-flights');
+  var sec = document.getElementById('same-route-section');
+  if (el && sec) sec.style.display = el.children.length ? '' : 'none';
+}
 function updateSortIndicators() {
   document.querySelectorAll('th.sortable').forEach(th => {
     const base = th.dataset.label || th.textContent.replace(/[▲▼]/g,'').trim();
@@ -2252,7 +2268,7 @@ async function fetchIvao() {
     if (!me) {
       document.getElementById('your-flight').innerHTML =
         '<tr><td colspan="7">Not connected or no flight plan filed</td></tr>';
-      document.getElementById('same-route-flights').innerHTML = '';
+      document.getElementById('same-route-flights').innerHTML = ''; updateSameRouteVisibility();
       // Still show friends even when not connected
       const offFriendsI = pilots.filter(p => p.flightPlan && isFriend(p, 'ivao'));
       const offSecI = document.getElementById('friends-flying-section');
@@ -2278,6 +2294,7 @@ async function fetchIvao() {
         p.flightPlan.arrivalId   === fp.arrivalId   && String(p.userId) !== String(vid) &&
         !isFriend(p, 'ivao')), 'same-route-flights', 'ivao')
       .map(ivaoFlightRow).join('');
+    updateSameRouteVisibility();
 
     // Friends Flying — all online friends regardless of route
     const iFriends = pilots.filter(p => p.flightPlan && String(p.userId) !== String(vid) && isFriend(p, 'ivao'));
@@ -2431,6 +2448,18 @@ function saveSplitSetting() {
   fetchData();
 }
 
+function selectTempUnit(u) {
+  settings.tempUnit = u;
+  persistSettings();
+  updateTempUnitUI();
+}
+function updateTempUnitUI() {
+  const u = settings.tempUnit || 'C';
+  const c = document.getElementById('temp-c');
+  const f = document.getElementById('temp-f');
+  if (c) c.classList.toggle('active', u === 'C');
+  if (f) f.classList.toggle('active', u === 'F');
+}
 function saveEtaSetting() {
   settings.etaCountdown = document.getElementById('s-eta-countdown').checked;
   persistSettings();
@@ -2849,57 +2878,51 @@ function showFlightDetail(key) {
   if (!entry) return;
   showDetailCard(entry.data, entry.net);
 }
-const _metarCache = {};
-function wxFromMetar(raw) {
-  const r = (raw || '').toUpperCase().trim();
-  if (!r || r.indexOf('NO METAR') !== -1 || r.length < 10) return null;
-  const out = { icon: '🌡️', temp: null, tempF: null, desc: '', wind: '', qnh: '' };
-  let m = r.match(/\s(M?\d{2})\/(M?\d{2})(\s|$)/);
-  if (m) { out.temp = parseInt(m[1].replace('M', '-'), 10); out.tempF = Math.round(out.temp * 9 / 5 + 32); }
-  m = r.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/);
-  if (m) {
-    if (m[1] === '000' && m[2] === '00') out.wind = 'Calm';
-    else if (m[1] === 'VRB') out.wind = 'VRB ' + parseInt(m[2], 10) + 'kt';
-    else out.wind = m[1] + '° ' + parseInt(m[2], 10) + 'kt' + (m[3] ? ' G' + parseInt(m[3], 10) : '');
-  }
-  m = r.match(/\bA(\d{4})\b/);
-  if (m) out.qnh = (parseInt(m[1], 10) / 100).toFixed(2) + ' inHg';
-  else { m = r.match(/\bQ(\d{4})\b/); if (m) out.qnh = parseInt(m[1], 10) + ' hPa'; }
-  const phen = [];
-  if (/TS/.test(r)) { out.icon = '⛈️'; phen.push('thunderstorm'); }
-  else if (/SN|SG/.test(r)) { out.icon = '🌨️'; phen.push('snow'); }
-  else if (/\b(\+|-)?(RA|DZ|SHRA)\b/.test(r)) { out.icon = '🌧️'; phen.push('rain'); }
-  else if (/\bFG\b|\bBR\b|\bHZ\b|\bFU\b|\bMIFG\b/.test(r)) { out.icon = '🌫️'; phen.push('fog / mist'); }
-  let cloud = '';
-  if (/CAVOK|\bCLR\b|\bSKC\b|\bNSC\b|\bNCD\b/.test(r)) { cloud = 'clear sky'; if (!phen.length) out.icon = '☀️'; }
-  else if (/\bOVC\d{3}/.test(r)) { cloud = 'overcast'; if (!phen.length) out.icon = '☁️'; }
-  else if (/\bBKN\d{3}/.test(r)) { cloud = 'broken clouds'; if (!phen.length) out.icon = '🌥️'; }
-  else if (/\b(SCT|FEW)\d{3}/.test(r)) { cloud = 'partly cloudy'; if (!phen.length) out.icon = '⛅'; }
-  out.desc = phen.concat(cloud ? [cloud] : []).join(', ') || 'conditions reported';
-  return out;
+const _wxCache = {};
+function _wmo(code) {
+  const c = Number(code);
+  if (c === 0) return { icon: '☀️', desc: 'clear sky' };
+  if (c === 1) return { icon: '🌤️', desc: 'mainly clear' };
+  if (c === 2) return { icon: '⛅', desc: 'partly cloudy' };
+  if (c === 3) return { icon: '☁️', desc: 'overcast' };
+  if (c === 45 || c === 48) return { icon: '🌫️', desc: 'fog' };
+  if (c >= 51 && c <= 57) return { icon: '🌦️', desc: 'drizzle' };
+  if (c >= 61 && c <= 67) return { icon: '🌧️', desc: 'rain' };
+  if (c >= 71 && c <= 77) return { icon: '🌨️', desc: 'snow' };
+  if (c >= 80 && c <= 82) return { icon: '🌦️', desc: 'rain showers' };
+  if (c === 85 || c === 86) return { icon: '🌨️', desc: 'snow showers' };
+  if (c >= 95) return { icon: '⛈️', desc: 'thunderstorm' };
+  return { icon: '🌡️', desc: 'conditions reported' };
 }
-async function fetchMetarRaw(url) {
-  const ctrl = new AbortController();
-  const to = setTimeout(function(){ ctrl.abort(); }, 6000);
-  try {
-    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    clearTimeout(to);
-    if (!res.ok) return null;
-    const txt = (await res.text()).trim();
-    return txt || null;
-  } catch (e) { clearTimeout(to); return null; }
+function _withTimeout(promise, ms) {
+  return Promise.race([ promise, new Promise(function(res){ setTimeout(function(){ res(null); }, ms); }) ]);
 }
-async function fetchMetar(icao) {
+async function fetchWeather(icao) {
   if (!icao || icao.length < 3 || icao === '--' || icao === '—') return null;
   icao = icao.toUpperCase();
-  if (_metarCache[icao]) return _metarCache[icao];
-  let raw = await fetchMetarRaw('https://metar.vatsim.net/metar.php?id=' + encodeURIComponent(icao));
-  if (!raw || raw.toUpperCase().indexOf('NO METAR') !== -1) {
-    raw = await fetchMetarRaw('https://aviationweather.gov/api/data/metar?ids=' + encodeURIComponent(icao) + '&format=raw');
-  }
-  const wx = wxFromMetar(raw);
-  if (wx) _metarCache[icao] = wx;
-  return wx;
+  if (_wxCache[icao]) return _wxCache[icao];
+  const ap = (typeof _AIRPORTS !== 'undefined') ? _AIRPORTS[icao] : null;
+  if (!ap) return null;
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + ap[0] + '&longitude=' + ap[1]
+      + '&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl&wind_speed_unit=kn';
+    const res = await _withTimeout(fetch(url, { cache: 'no-store' }), 5000);
+    if (!res || !res.ok) return null;
+    const j = await _withTimeout(res.json(), 2000);
+    if (!j || !j.current) return null;
+    const cur = j.current;
+    const wmo = _wmo(cur.weather_code);
+    const c = Math.round(cur.temperature_2m);
+    const wx = {
+      icon: wmo.icon, desc: wmo.desc, temp: c, tempF: Math.round(c * 9 / 5 + 32),
+      wind: (cur.wind_speed_10m != null)
+        ? (cur.wind_speed_10m < 1 ? 'Calm' : (Math.round(cur.wind_direction_10m) + '° ' + Math.round(cur.wind_speed_10m) + 'kt'))
+        : '',
+      qnh: (cur.pressure_msl != null) ? (Math.round(cur.pressure_msl) + ' hPa') : ''
+    };
+    _wxCache[icao] = wx;
+    return wx;
+  } catch (e) { return null; }
 }
 async function renderWxTile(prefix, icao) {
   const icon = document.querySelector('#dc-wx-' + prefix + ' .dc-wx-icon');
@@ -2910,14 +2933,27 @@ async function renderWxTile(prefix, icao) {
   if (apt) apt.textContent = (icao && icao !== '--' && icao !== '—') ? icao : '—';
   if (icon) icon.textContent = '⏳';
   if (temp) temp.textContent = '';
-  if (desc) desc.textContent = 'Loading weather…';
   if (sub) sub.textContent = '';
-  const wx = await fetchMetar(icao);
-  if (!wx) { if (icon) icon.textContent = '🌐'; if (desc) desc.textContent = 'Weather unavailable'; return; }
+  if (desc) desc.textContent = 'Loading weather…';
+  var _done = false;
+  setTimeout(function(){
+    if (_done) return;
+    if (desc && desc.textContent.indexOf('Loading') !== -1) {
+      if (icon) icon.textContent = '🌐';
+      desc.textContent = 'Weather unavailable';
+    }
+  }, 7000);
+  let wx = null;
+  try { wx = await fetchWeather(icao); } catch (e) { wx = null; }
+  if (_done) return;
+  _done = true;
+  if (!wx) { if (icon) icon.textContent = '🌐'; if (desc) desc.textContent = 'Weather unavailable'; if (temp) temp.textContent = ''; return; }
   if (icon) icon.textContent = wx.icon;
-  if (temp) temp.textContent = (wx.temp != null) ? (wx.temp + '°C') : '—';
+  var _isF = (typeof settings !== 'undefined' && settings.tempUnit === 'F');
+  if (temp) temp.textContent = _isF ? ((wx.tempF != null ? wx.tempF : '—') + '°F') : ((wx.temp != null ? wx.temp : '—') + '°C');
+  var _otherT = _isF ? (wx.temp != null ? wx.temp + '°C' : '') : (wx.tempF != null ? wx.tempF + '°F' : '');
   if (desc) desc.textContent = wx.desc;
-  if (sub) sub.textContent = [ (wx.tempF != null ? wx.tempF + '°F' : ''), wx.wind, wx.qnh ].filter(Boolean).join('  ·  ');
+  if (sub) sub.textContent = [ _otherT, wx.wind, wx.qnh ].filter(Boolean).join('  ·  ');
 }
 function loadDetailWeather(dep, dest) {
   renderWxTile('dep', dep);

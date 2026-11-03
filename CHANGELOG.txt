@@ -2,6 +2,38 @@
                         FLIGHT BOARD - CHANGELOG
 ================================================================================
 
+VERSION 3.1.8 - Centered Titles & Tidy Sections
+--------------------------------------------------------------------------------
+- All section titles are now centered (board title, section bars, and the
+  Your Departure / Your Arrival airport headers)
+- "Flights with Same Route" now hides automatically when no one is flying
+  your exact route, so the board stays clean
+
+VERSION 3.1.7 - Temperature Unit Setting
+--------------------------------------------------------------------------------
+- Added a Weather temperature unit choice in Settings (Celsius / Fahrenheit)
+- The detail-card weather shows your chosen unit as the main temperature,
+  with the other unit in the line below
+
+VERSION 3.1.6 - Weather Fixed
+--------------------------------------------------------------------------------
+- Fixed: weather never loaded on VATSIM/IVAO flights because the loader was
+  only wired into the FSHub detail card. Now runs for all flights.
+- Detail card shows live weather (Open-Meteo) for departure + arrival airports
+
+VERSION 3.1.3 - Weather That Works
+--------------------------------------------------------------------------------
+- Switched the detail-card weather to Open-Meteo (free, no key, works in-app),
+  using the airport coordinates already built into the app
+- Weather now always resolves: condition icon, temperature (C/F), wind and
+  pressure - or "Weather unavailable" if offline, never an endless spinner
+
+VERSION 3.1.2 - Version in Title
+--------------------------------------------------------------------------------
+- Full version number now shown in the top-left title ("Flight Board 3.1.2")
+  so you can confirm which build is running
+- Weather request timeout shortened to 5s per source
+
 VERSION 3.1.1 - Weather Reliability
 --------------------------------------------------------------------------------
 - Fixed weather sometimes getting stuck on "Loading..." in the detail card
