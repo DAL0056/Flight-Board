@@ -774,7 +774,7 @@ tbody tr.is-friend {
       <th class="col-callsign sortable" data-table="same-route-flights" data-col="callsign" onclick="toggleSort('same-route-flights','callsign')" style="cursor:pointer">Callsign</th><th class="col-airline sortable" data-table="same-route-flights" data-col="airline" onclick="toggleSort('same-route-flights','airline')" style="cursor:pointer">Airline</th>
       <th class="col-other sortable" data-table="same-route-flights" data-col="route" onclick="toggleSort('same-route-flights','route')" style="cursor:pointer">Route</th>
       <th class="col-aircraft sortable" data-table="same-route-flights" data-col="aircraft" onclick="toggleSort('same-route-flights','aircraft')" style="cursor:pointer">Aircraft</th><th class="col-status">Status</th>
-      <th class="col-eta">ETA</th>
+      <th class="col-eta sortable" data-table="same-route-flights" data-col="eta" onclick="toggleSort('same-route-flights','eta')" style="cursor:pointer">ETA</th>
     </tr></thead><tbody id="same-route-flights"></tbody></table>
     </div>
 
@@ -806,7 +806,7 @@ tbody tr.is-friend {
           <th class="col-callsign sortable" data-table="dep-airport-flights" data-col="callsign" onclick="toggleSort('dep-airport-flights','callsign')" style="cursor:pointer">Callsign</th><th class="col-airline sortable" data-table="dep-airport-flights" data-col="airline" onclick="toggleSort('dep-airport-flights','airline')" style="cursor:pointer">Airline</th>
           <th class="col-other sortable" data-table="dep-airport-flights" data-col="route" onclick="toggleSort('dep-airport-flights','route')" style="cursor:pointer">Route</th>
           <th class="col-aircraft sortable" data-table="dep-airport-flights" data-col="aircraft" onclick="toggleSort('dep-airport-flights','aircraft')" style="cursor:pointer">Aircraft</th><th class="col-status">Status</th>
-          <th class="col-eta">ETA</th>
+          <th class="col-eta sortable" data-table="dep-airport-flights" data-col="eta" onclick="toggleSort('dep-airport-flights','eta')" style="cursor:pointer">ETA</th>
         </tr></thead><tbody id="dep-airport-flights"></tbody></table>
       </div>
       <div>
@@ -815,7 +815,7 @@ tbody tr.is-friend {
           <th class="col-callsign sortable" data-table="arr-airport-flights" data-col="callsign" onclick="toggleSort('arr-airport-flights','callsign')" style="cursor:pointer">Callsign</th><th class="col-airline sortable" data-table="arr-airport-flights" data-col="airline" onclick="toggleSort('arr-airport-flights','airline')" style="cursor:pointer">Airline</th>
           <th class="col-other sortable" data-table="arr-airport-flights" data-col="route" onclick="toggleSort('arr-airport-flights','route')" style="cursor:pointer">Route</th>
           <th class="col-aircraft sortable" data-table="arr-airport-flights" data-col="aircraft" onclick="toggleSort('arr-airport-flights','aircraft')" style="cursor:pointer">Aircraft</th><th class="col-status">Status</th>
-          <th class="col-eta">ETA</th>
+          <th class="col-eta sortable" data-table="arr-airport-flights" data-col="eta" onclick="toggleSort('arr-airport-flights','eta')" style="cursor:pointer">ETA</th>
         </tr></thead><tbody id="arr-airport-flights"></tbody></table>
       </div>
     </div>
@@ -2085,6 +2085,10 @@ function sortValue(p, network, col) {
     case 'aircraft': return network === 'vatsim'
                        ? (fp.aircraft_short||fp.aircraft||'').toUpperCase()
                        : (fp.aircraftId||'').toUpperCase();
+    case 'eta': {
+      const ms = remainingTimeMs(p, network);
+      return (ms > 0 && ms < 24*3600000) ? ms : Number.MAX_SAFE_INTEGER;
+    }
     default: return '';
   }
 }
@@ -2470,7 +2474,11 @@ function saveEtaSetting() {
 function updateEtaHeaders() {
   // Update all ETA column headers to reflect the current mode
   const label = settings.etaCountdown ? 'To Land' : 'ETA';
-  document.querySelectorAll('th.col-eta').forEach(th => { th.textContent = label; });
+  document.querySelectorAll('th.col-eta').forEach(th => {
+    if (th.classList.contains('sortable')) { th.dataset.label = label; }
+    else { th.textContent = label; }
+  });
+  updateSortIndicators();
 }
 
 function selectAirportView(view) {
