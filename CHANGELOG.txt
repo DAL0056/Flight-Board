@@ -2,6 +2,124 @@
                         FLIGHT BOARD - CHANGELOG
 ================================================================================
 
+VERSION 3.2.11 - Human "Landed" Announcement
+--------------------------------------------------------------------------------
+- The "Landed" announcement is now a real, human-sounding neural voice baked
+  into the app (no longer the robotic system voice), given a terminal-PA style
+  treatment to match an airport announcement. Plays after the airport-call sound
+  when your flight arrives. (System voice kept only as a fallback.)
+
+VERSION 3.2.10 - Better "Landed" Voice
+--------------------------------------------------------------------------------
+- The spoken "Landed" now prefers your system's natural/neural voices (e.g. the
+  Windows "... Online (Natural)" voices like Aria or Jenny) instead of the old
+  robotic one, and speaks a touch slower/warmer.
+
+VERSION 3.2.9 - Custom Sounds
+--------------------------------------------------------------------------------
+- Friend online now plays the airplane-chime sound (replaces the synthesized
+  tone).
+- When YOUR flight lands (status -> Arrived) it plays the airport-call sound
+  followed by a spoken "Landed" (uses your system's voice).
+- Both are controllable in Settings - Board Extras, each with its own Test
+  button. Sounds are embedded in the app (no separate files).
+
+VERSION 3.2.8 - Chime Option + Test Button
+--------------------------------------------------------------------------------
+- The friend-online cabin chime is now a proper option in Settings - Board
+  Extras: a checkbox "Play cabin chime when a friend comes online" (on by
+  default) and a "Test chime" button so you can hear it right away.
+
+VERSION 3.2.7 - Cabin Chime for Friend Online
+--------------------------------------------------------------------------------
+- When notifications are on and a friend comes online, Flight Board now plays a
+  two-tone cabin "hi-lo" chime (like the flight-attendant call tone). It's
+  synthesized in-app, so there's no sound file to ship.
+
+VERSION 3.2.6 - Turn Nearby Traffic Off
+--------------------------------------------------------------------------------
+- Added an "Off" option to the Nearby traffic range (Settings - Board Extras).
+  Choosing Off hides the Nearby Traffic section entirely.
+
+VERSION 3.2.5 - Card Sizing Tweaks
+--------------------------------------------------------------------------------
+- FSHub: removed the landing-history block from the detail card so it no longer
+  scrolls. The current flight's landing rate is still shown.
+- VATSIM/IVAO: the flight-plan remarks now display in full (taller box) instead
+  of scrolling inside the card.
+
+VERSION 3.2.4 - Detail Card Really Fits Now
+--------------------------------------------------------------------------------
+- Trimmed the detail card so it fits without scrolling even on shorter windows
+  and with long flight-plan remarks:
+    * Removed the separate Elapsed box (ETA already covers time-to-go).
+    * Tightened the weather tiles and METAR text.
+    * The flight-plan remarks box is now compact and scrolls inside itself if a
+      remark is very long - the card as a whole no longer scrolls.
+- Measured: normal flight ~660px, FSHub flight ~740px even in a 900px-tall window.
+
+VERSION 3.2.3 - No-Scroll Detail Card
+--------------------------------------------------------------------------------
+- The FSHub landing-history card now fits on screen without scrolling: on a
+  completed flight it drops the live weather (not useful once landed) and the
+  empty Elapsed field, keeping the landing stats + flight summary.
+- Live and VATSIM/IVAO flights still show full weather as before.
+
+VERSION 3.2.2 - Compact Detail Card
+--------------------------------------------------------------------------------
+- Tightened the flight detail card spacing so it fits on screen without
+  scrolling, including the FSHub landing-history view.
+- FSHub landing history is now more compact (last 3 landings) and the completed-
+  flight card now shows weather for that flight's own airports.
+- Safety net: the card never grows past the window - it scrolls inside itself if
+  content is unusually long, so Close is always reachable.
+
+VERSION 3.2.1 - Detail Card Fits Again
+--------------------------------------------------------------------------------
+- Removed the route mini-map from the flight detail card so it fits on screen
+  without scrolling. The "Open on live map" link and the full weather / METAR
+  panels stay.
+
+VERSION 3.2.0 - Live ATC, Real METAR & Board Intelligence
+--------------------------------------------------------------------------------
+A big update focused on richer flight-board information, kept lean.
+
+VATSIM / IVAO:
+- Online ATC coverage under your Departure and Arrival headers: staffed badge,
+  each open position (DEL/GND/TWR/APP/CTR) with its frequency, plus ATIS letter
+  and active runway when a controller publishes them.
+- Nearby Traffic: online aircraft within range of you while you're flying
+  (range selectable 50/100/200/400 nm in Settings), nearest first.
+- Busiest airports online: a quick strip of the most active fields right now.
+
+Weather:
+- Real METAR in the detail card for departure + arrival, with a colour-coded
+  flight-category chip (VFR / MVFR / IFR / LIFR).
+- Wind component vs the active runway (head/tail + crosswind) when ATIS gives one.
+- Destination weather warning on your flight when the arrival is IFR or LIFR.
+- Source: aviationweather.gov, with metar.vatsim.net as a fallback. The friendly
+  Open-Meteo conditions line is unchanged.
+
+Detail card:
+- Great-circle route mini-map with your live position marked.
+- Elapsed time (estimated from distance covered, independent of filed times).
+- "Open on live map" link (vatsim-radar / IVAO webeye).
+- FSHub (desktop): landing history for the pilot - average, smoothest, and the
+  last five landings - shown under the landing rate on completed flights.
+
+Smaller things:
+- Quick find box in the top bar: filter every table by callsign or route.
+- "Last updated" indicator with a refresh pulse.
+- Optional desktop notifications (off by default): your own status changes and
+  when a friend comes online. Enable in Settings - Board Extras.
+
+VERSION 3.1.9 - Sortable To Land / ETA
+--------------------------------------------------------------------------------
+- The "To Land" / "ETA" column is now sortable like the others (Callsign,
+  Airline, Route, Aircraft) in the Same Route and Airport Traffic tables
+- It sorts by actual time remaining to land, so soonest-to-land comes first
+  (click to cycle soonest -> latest -> default); arrived/unknown sort last
+
 VERSION 3.1.8 - Centered Titles & Tidy Sections
 --------------------------------------------------------------------------------
 - All section titles are now centered (board title, section bars, and the
