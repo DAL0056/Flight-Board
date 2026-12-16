@@ -2,6 +2,10 @@
                         FLIGHT BOARD - CHANGELOG
 ================================================================================
 
+VERSION 3.2.13 - Remove Last-Updated Indicator
+--------------------------------------------------------------------------------
+- Removed the "updated Xs ago" indicator from the top bar.
+
 VERSION 3.2.11 - Human "Landed" Announcement
 --------------------------------------------------------------------------------
 - The "Landed" announcement is now a real, human-sounding neural voice baked

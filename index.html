@@ -737,13 +737,12 @@ tbody tr.is-friend {
 
 <!-- Top bar -->
 <div id="topbar">
-  <span id="app-title">✈ Flight Board 3.2.11</span>
+  <span id="app-title">✈ Flight Board 3.2.13</span>
   <div id="network-toggle">
     <button id="btn-vatsim" class="active" onclick="switchNetwork('vatsim')">VATSIM<span class="fc-count" id="fc-vatsim"></span></button>
     <button id="btn-ivao"               onclick="switchNetwork('ivao')">IVAO<span class="fc-count" id="fc-ivao"></span></button>
   </div>
   <input id="find-box" type="search" placeholder="🔎 Find callsign / route…" oninput="applyFindFilter()" autocomplete="off">
-  <span id="last-updated"></span>
   <div id="mode-toggle">
     <button id="btn-pilot" class="active" onclick="switchMode('pilot')" title="Pilot mode">✈ Pilot</button>
     <button id="btn-atc"                  onclick="switchMode('atc')"   title="ATC mode">🎧 ATC</button>
